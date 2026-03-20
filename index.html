@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ComoPecasPagas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#F5F0E8;--surface:#FDFAF5;--surface2:#EDE8DF;
+  --ink:#1A1714;--ink2:#6B6560;--ink3:#A09890;
+  --accent:#C84B2F;--accent-light:#F5E8E4;
+  --green:#2D6A4F;--green-light:#E8F3EE;
+  --amber:#8B5E0A;--amber-light:#FBF1DC;
+  --blue:#1A4D8C;--blue-light:#E4EDF8;
+  --radius:16px;--radius-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+
+/* ── SCREENS ── */
+.screen{display:none !important;}
+.screen.active{display:block !important;}
+#screen-login.active{display:flex !important;flex-direction:column;align-items:center;}
+
+/* ── LOGIN ── */
+#screen-login{background:var(--ink);min-height:100vh;}
+.login-shell{width:100%;max-width:420px;min-height:100vh;display:flex;flex-direction:column;}
+.login-hero{padding:52px 28px 40px;flex:1;}
+.login-pill{display:inline-block;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,240,232,0.4);border:1px solid rgba(245,240,232,0.15);border-radius:20px;padding:4px 14px;margin-bottom:28px;}
+.login-hero h1{font-family:'DM Serif Display',serif;font-size:36px;font-weight:400;line-height:1.12;color:var(--bg);margin-bottom:16px;}
+.login-hero h1 em{font-style:italic;color:rgba(245,240,232,0.45);}
+.login-hero p{font-size:15px;font-weight:300;color:rgba(245,240,232,0.45);line-height:1.7;max-width:300px;}
+.login-card{background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;padding:28px 24px 48px;color:var(--ink);}
+.lc-title{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:20px;text-align:center;}
+.btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;background:var(--bg);border:1px solid rgba(26,23,20,0.18);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;transition:all .18s;margin-bottom:20px;}
+.btn-google:hover{background:var(--surface2);}
+.ldivider{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.ldivider::before,.ldivider::after{content:'';flex:1;height:1px;background:rgba(26,23,20,0.10);}
+.ldivider span{font-size:12px;color:var(--ink3);}
+.lfield{margin-bottom:14px;}
+.lfield label{display:block;font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px;}
+.linput{width:100%;padding:11px 14px;font-size:15px;font-family:'DM Sans',sans-serif;background:var(--bg);border:1px solid rgba(26,23,20,0.18);border-radius:var(--radius-sm);color:var(--ink);outline:none;transition:border-color .2s;}
+.linput:focus{border-color:var(--ink);}
+.linput::placeholder{color:var(--ink3);}
+.btn-auth{width:100%;padding:14px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;background:var(--ink);color:var(--bg);border:none;border-radius:var(--radius-sm);cursor:pointer;transition:all .18s;margin-top:4px;}
+.btn-auth:hover{background:#2E2A26;}
+.btn-auth:active{transform:scale(.98);}
+.ltoggle{text-align:center;margin-top:18px;font-size:13px;color:var(--ink2);}
+.ltoggle button{background:none;border:none;cursor:pointer;color:var(--ink);font-weight:500;font-family:'DM Sans',sans-serif;font-size:13px;text-decoration:underline;text-underline-offset:2px;}
+
+/* ── INNER APP ── */
+.app{width:100%;max-width:420px;margin:0 auto;padding:24px 16px 56px;}
+.card{background:var(--surface);border:1px solid rgba(26,23,20,0.12);border-radius:var(--radius);padding:20px;margin-bottom:12px;}
+.field{margin-bottom:18px;}
+.field:last-child{margin-bottom:0;}
+.field label{display:block;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:7px;}
+.input-wrap{display:flex;align-items:center;background:var(--bg);border:1px solid rgba(26,23,20,0.18);border-radius:var(--radius-sm);overflow:hidden;transition:border-color .2s;}
+.input-wrap:focus-within{border-color:var(--ink);}
+.input-wrap .sym{padding:0 12px;font-size:15px;color:var(--ink2);flex-shrink:0;border-right:1px solid rgba(26,23,20,0.10);align-self:stretch;display:flex;align-items:center;}
+.input-wrap .sym-r{border-right:none;border-left:1px solid rgba(26,23,20,0.10);}
+.input-wrap input{flex:1;border:none;background:transparent;padding:12px 14px;font-size:16px;font-family:'DM Sans',sans-serif;color:var(--ink);outline:none;}
+.input-wrap input::placeholder{color:var(--ink3);}
+
+/* SELECT */
+.select-wrap{position:relative;display:flex;align-items:center;}
+.select-wrap select{width:100%;appearance:none;-webkit-appearance:none;padding:12px 40px 12px 14px;font-size:15px;font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--bg);border:1px solid rgba(26,23,20,0.18);border-radius:var(--radius-sm);outline:none;cursor:pointer;transition:border-color .2s;}
+.select-wrap select:focus{border-color:var(--ink);}
+.select-arrow{position:absolute;right:12px;pointer-events:none;color:var(--ink3);display:flex;align-items:center;}
+
+/* RADIO GROUP (género) */
+.radio-group{display:flex;gap:8px;}
+.radio-opt{flex:1;}
+.radio-opt input{display:none;}
+.radio-opt label{display:block;text-align:center;padding:10px 8px;font-size:13px;font-weight:500;color:var(--ink2);background:var(--bg);border:1px solid rgba(26,23,20,0.18);border-radius:var(--radius-sm);cursor:pointer;transition:all .18s;}
+.radio-opt input:checked+label{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+
+/* LOGO */
+.logo{text-align:center;padding:32px 0 24px;}
+.logo-ring{width:64px;height:64px;border-radius:50%;background:var(--surface);border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
+.logo-ring svg{width:28px;height:28px;stroke:var(--ink);}
+.logo h1{font-family:'DM Serif Display',serif;font-size:24px;font-weight:400;line-height:1.2;}
+.logo p{font-size:13px;color:var(--ink2);margin-top:6px;font-weight:300;line-height:1.5;}
+
+/* BUTTONS */
+.btn{width:100%;padding:14px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;border-radius:var(--radius-sm);cursor:pointer;transition:all .18s;letter-spacing:.01em;}
+.btn-primary{background:var(--ink);color:var(--bg);border:none;}
+.btn-primary:hover{background:#2E2A26;}
+.btn-primary:active{transform:scale(.98);}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid rgba(26,23,20,0.18);}
+.btn-ghost:hover{background:var(--surface2);}
+.error-msg{font-size:13px;color:var(--accent);text-align:center;margin-top:8px;min-height:18px;}
+
+/* PROFILE CHIP */
+.profile-chip{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid rgba(26,23,20,0.10);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:20px;}
+.chip-label{font-size:13px;color:var(--ink2);}
+.chip-value{font-size:13px;font-weight:500;color:var(--ink);}
+.chip-edit{font-size:12px;color:var(--ink3);background:none;border:none;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-family:'DM Sans',sans-serif;}
+.chip-edit:hover{color:var(--ink);}
+
+/* PAGE HEADER */
+.page-header{padding:28px 0 18px;}
+.page-header h2{font-family:'DM Serif Display',serif;font-size:26px;font-weight:400;line-height:1.1;}
+
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:20px;background:var(--surface2);border-radius:var(--radius-sm);padding:4px;}
+.tab{flex:1;padding:9px;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;border:none;border-radius:7px;background:transparent;color:var(--ink2);cursor:pointer;transition:all .18s;}
+.tab.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.step.hidden{display:none;}
+
+/* RESULT CARD */
+.result-body{background:var(--surface);border:1px solid rgba(26,23,20,0.12);border-radius:var(--radius);padding:0 20px 20px;margin-bottom:14px;}
+.res-cat-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:4px 12px;border-radius:20px;background:var(--surface2);color:var(--ink2);margin-bottom:8px;margin-top:18px;}
+.tipo-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;background:var(--blue-light);color:var(--blue);margin-left:6px;}
+.res-item-name{font-size:12px;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px;}
+.res-price{font-family:'DM Serif Display',serif;font-size:32px;color:var(--ink);margin-bottom:16px;}
+
+.time-label{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px;}
+.time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.time-tile{background:var(--bg);border-radius:var(--radius-sm);padding:14px 8px;text-align:center;}
+.time-tile .num{font-family:'DM Serif Display',serif;font-size:24px;color:var(--ink);line-height:1;}
+.time-tile .unit{font-size:10px;color:var(--ink3);margin-top:3px;text-transform:uppercase;letter-spacing:.06em;}
+
+/* BREAKDOWN */
+.breakdown{border-top:1px solid rgba(26,23,20,0.08);margin-top:14px;padding-top:12px;}
+.brow{display:flex;justify-content:space-between;align-items:center;padding:4px 0;}
+.bl{font-size:13px;color:var(--ink2);}
+.bv{font-size:13px;font-weight:500;color:var(--ink);}
+
+/* VIDA BLOCK */
+.vida-block{margin-top:12px;background:var(--ink);border-radius:var(--radius-sm);padding:14px 16px;}
+.vida-label{font-size:10px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:rgba(245,240,232,0.4);margin-bottom:6px;}
+.vida-text{font-size:14px;color:var(--bg);font-weight:300;line-height:1.55;}
+.vida-text strong{font-weight:500;}
+
+/* MSG */
+.msg-block{margin-top:10px;padding:14px 16px;border-radius:var(--radius-sm);font-size:14px;line-height:1.65;font-style:italic;background:var(--surface2);color:var(--ink2);}
+.msg-block.tone-good{background:var(--green-light);color:var(--green);}
+.msg-block.tone-warn{background:var(--amber-light);color:var(--amber);}
+.msg-block.tone-fun{background:var(--accent-light);color:var(--accent);}
+.msg-block.tone-info{background:var(--blue-light);color:var(--blue);}
+
+/* PROF MSG */
+.prof-block{margin-top:10px;padding:13px 16px;border-radius:var(--radius-sm);font-size:13px;line-height:1.6;background:var(--surface2);color:var(--ink2);border-left:3px solid var(--ink3);}
+
+/* ACTIONS */
+.action-stack{display:flex;flex-direction:column;gap:8px;}
+
+/* HISTORY */
+.hist-summary{background:var(--ink);color:var(--bg);border-radius:var(--radius);padding:18px 20px;margin-bottom:12px;}
+.sum-title{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;opacity:.45;margin-bottom:10px;}
+.sum-text{font-size:14px;font-weight:300;line-height:1.65;}
+.sum-text strong{font-weight:500;}
+.cat-bars{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.12);}
+.cat-bar-row{display:flex;align-items:center;gap:8px;}
+.cb-icon{font-size:14px;width:20px;text-align:center;}
+.cb-name{font-size:12px;opacity:.65;width:80px;flex-shrink:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.cb-wrap{flex:1;height:4px;background:rgba(255,255,255,0.12);border-radius:2px;}
+.cb-fill{height:4px;background:rgba(255,255,255,0.5);border-radius:2px;}
+.cb-val{font-size:12px;opacity:.55;min-width:48px;text-align:right;}
+.hist-list{list-style:none;}
+.hist-item{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(26,23,20,0.07);}
+.hist-item:last-child{border-bottom:none;}
+.hist-left{display:flex;align-items:center;gap:10px;}
+.hist-icon{font-size:18px;flex-shrink:0;}
+.hist-name{font-size:14px;font-weight:500;color:var(--ink);}
+.hist-meta{font-size:12px;color:var(--ink3);margin-top:2px;}
+.hist-time{font-size:14px;font-weight:500;color:var(--ink);text-align:right;}
+.hist-pct{font-size:11px;color:var(--ink3);margin-top:2px;text-align:right;}
+.del-btn{font-size:13px;color:var(--ink3);background:none;border:none;cursor:pointer;margin-left:8px;padding:2px 4px;font-family:'DM Sans',sans-serif;}
+.del-btn:hover{color:var(--accent);}
+.empty-state{text-align:center;padding:40px 20px;color:var(--ink3);font-size:14px;font-style:italic;}
+.clear-row{display:flex;justify-content:flex-end;margin-bottom:12px;}
+.clear-all{font-size:12px;color:var(--ink3);background:none;border:none;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-family:'DM Sans',sans-serif;}
+.clear-all:hover{color:var(--accent);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeUp .28s ease forwards;}
+</style>
+</head>
+<body>
+
+<!-- ════ LOGIN ════ -->
+<div class="screen active" id="screen-login">
+  <div class="login-shell">
+    <div class="login-hero">
+      <div class="login-pill">ComoPecasPagas</div>
+      <h1>ComoPecas<br><em>Pagas</em></h1>
+      <p>¿Cuántas horas de tu pega vale lo que vas a comprar? Descúbrelo antes de pagar.</p>
+    </div>
+    <div class="login-card">
+      <div class="lc-title" id="lc-title">Inicia sesión para continuar</div>
+      <button class="btn-google" onclick="loginWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908C16.658 14.251 17.64 11.943 17.64 9.2z"/>
+          <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/>
+          <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/>
+          <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+        </svg>
+        Continuar con Google
+      </button>
+      <div class="ldivider"><span>o con email</span></div>
+      <div id="field-name" class="lfield" style="display:none;">
+        <label>Nombre</label>
+        <input class="linput" type="text" id="reg-name" placeholder="¿Cómo te llamamos?"/>
+      </div>
+      <div class="lfield">
+        <label>Email</label>
+        <input class="linput" type="email" id="auth-email" placeholder="tu@email.com"/>
+      </div>
+      <div class="lfield">
+        <label>Contraseña</label>
+        <input class="linput" type="password" id="auth-pass" placeholder="••••••••"/>
+      </div>
+      <button class="btn-auth" id="auth-btn" onclick="submitAuth()">Entrar</button>
+      <div class="ltoggle">
+        <span id="ltog-text">¿No tienes cuenta?</span>
+        <button onclick="toggleMode()"><span id="ltog-action">Regístrate</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SETUP ════ -->
+<div class="screen" id="screen-setup">
+  <div class="app">
+    <div class="logo">
+      <div class="logo-ring">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+        </svg>
+      </div>
+      <h1>ComoPecasPagas</h1>
+      <p style="font-family:'DM Serif Display',serif;font-size:15px;font-weight:400;font-style:italic;color:var(--ink2);line-height:1.4;">¿Cuántas horas de tu pega vale?</p>
+    </div>
+    <div class="card">
+      <p style="font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:16px;">Tu perfil</p>
+
+      <div class="field">
+        <label>Sueldo mensual líquido</label>
+        <div class="input-wrap">
+          <span class="sym">$</span>
+          <input type="number" id="salary" placeholder="1.000.000" min="1"/>
+          <span class="sym sym-r" style="font-size:12px;">CLP</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Horas de trabajo por semana</label>
+        <div class="input-wrap">
+          <input type="number" id="hours" placeholder="40" min="1" max="100"/>
+          <span class="sym sym-r" style="font-size:12px;">hrs</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Edad</label>
+        <div class="input-wrap">
+          <input type="number" id="edad" placeholder="30" min="15" max="90"/>
+          <span class="sym sym-r" style="font-size:12px;">años</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Género</label>
+        <div class="radio-group">
+          <div class="radio-opt"><input type="radio" name="genero" id="g-m" value="m" checked/><label for="g-m">Hombre</label></div>
+          <div class="radio-opt"><input type="radio" name="genero" id="g-f" value="f"/><label for="g-f">Mujer</label></div>
+          <div class="radio-opt"><input type="radio" name="genero" id="g-o" value="o"/><label for="g-o">Otro</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿A qué te dedicas?</label>
+        <div class="select-wrap">
+          <select id="profesion">
+            <option value="">Selecciona tu ocupación…</option>
+            <optgroup label="Salud">
+              <option value="medico">Médico / Doctor</option>
+              <option value="enfermero">Enfermero/a</option>
+              <option value="dentista">Dentista</option>
+              <option value="psicologo">Psicólogo/a</option>
+            </optgroup>
+            <optgroup label="Tecnología">
+              <option value="developer">Desarrollador / Programador</option>
+              <option value="disenador">Diseñador UX/UI</option>
+              <option value="datascientist">Data Scientist</option>
+              <option value="ingeniero_ti">Ingeniero TI</option>
+            </optgroup>
+            <optgroup label="Negocios">
+              <option value="abogado">Abogado/a</option>
+              <option value="contador">Contador/a</option>
+              <option value="emprendedor">Emprendedor/a</option>
+              <option value="vendedor">Vendedor/a</option>
+              <option value="marketing">Marketing / Publicidad</option>
+            </optgroup>
+            <optgroup label="Educación">
+              <option value="profesor">Profesor/a</option>
+              <option value="academico">Académico / Investigador</option>
+            </optgroup>
+            <optgroup label="Creativos">
+              <option value="arquitecto">Arquitecto/a</option>
+              <option value="fotografo">Fotógrafo/a</option>
+              <option value="musico">Músico/a</option>
+              <option value="escritor">Escritor/a</option>
+              <option value="artista">Artista / Ilustrador</option>
+            </optgroup>
+            <optgroup label="Oficios y servicios">
+              <option value="chef">Chef / Cocinero</option>
+              <option value="mecanico">Mecánico/a</option>
+              <option value="constructor">Constructor / Obrero</option>
+              <option value="chofer">Chofer / Transportista</option>
+              <option value="comercio">Comerciante / Dueño de negocio</option>
+            </optgroup>
+            <optgroup label="Otro">
+              <option value="estudiante">Estudiante</option>
+              <option value="jubilado">Jubilado/a</option>
+              <option value="independiente">Trabajador/a independiente</option>
+              <option value="otro">Otro</option>
+            </optgroup>
+          </select>
+          <span class="select-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="setupProfile()">Ver el costo real de mis gastos →</button>
+    <p class="error-msg" id="setup-error"></p>
+  </div>
+</div>
+
+<!-- ════ MAIN ════ -->
+<div class="screen" id="screen-main">
+  <div class="app">
+    <div class="page-header">
+      <div style="margin-bottom:4px;">
+        <span style="font-family:'DM Serif Display',serif;font-size:20px;font-weight:400;color:var(--ink);">ComoPecasPagas</span>
+      </div>
+      <div style="font-family:'DM Serif Display',serif;font-size:14px;font-style:italic;color:var(--ink2);">¿Cuántas horas de tu pega vale?</div>
+    </div>
+    <div class="profile-chip">
+      <div><span class="chip-label">1 hora de tu trabajo = </span><span class="chip-value" id="chip-hour">—</span></div>
+      <button class="chip-edit" onclick="goSetup()">Actualizar mis datos</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('calcular')">Calcular</button>
+      <button class="tab"        onclick="switchTab('historial')">Historial</button>
+    </div>
+
+    <!-- TAB CALCULAR -->
+    <div class="tab-content active" id="tab-calcular">
+
+      <!-- PASO 1 -->
+      <div class="step" id="step-form">
+        <div class="card">
+          <div class="field">
+            <label>Categoría</label>
+            <div class="select-wrap">
+              <select id="cat-select">
+                <option value="">¿En qué vas a gastar?</option>
+              </select>
+              <span class="select-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Tipo de gasto</label>
+            <div class="select-wrap">
+              <select id="tipo-gasto">
+                <option value="unico">Lo compro una vez</option>
+                <option value="mensual">Lo pago todos los meses</option>
+              </select>
+              <span class="select-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+          </div>
+          <div class="field">
+            <label>¿Qué estás pensando comprar?</label>
+            <div class="input-wrap">
+              <input type="text" id="item-name" placeholder="Ej: zapatillas, Netflix, cena, suscripción…"/>
+            </div>
+          </div>
+          <div class="field">
+            <label>¿Cuánto te van a cobrar?</label>
+            <div class="input-wrap">
+              <span class="sym">$</span>
+              <input type="number" id="item-price" placeholder="50.000" min="1"/>
+              <span class="sym sym-r" style="font-size:12px;">CLP</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="calculate()">Ver cuánto me cuesta en horas →</button>
+      </div>
+
+      <!-- PASO 2: RESULTADO -->
+      <div class="step hidden" id="step-result">
+        <div class="result-body fade-in">
+          <div class="res-cat-badge" id="res-cat-badge">—</div>
+          <p class="res-item-name" id="res-name">—</p>
+          <p class="res-price" id="res-price">—</p>
+
+          <p class="time-label">Horas de tu trabajo que entregas a cambio</p>
+          <div class="time-grid">
+            <div class="time-tile"><div class="num" id="res-days-w">—</div><div class="unit">días</div></div>
+            <div class="time-tile"><div class="num" id="res-hours">—</div><div class="unit">horas</div></div>
+            <div class="time-tile"><div class="num" id="res-mins">—</div><div class="unit">minutos</div></div>
+          </div>
+
+          <div class="breakdown">
+            <div class="brow"><span class="bl">Minutos de trabajo que entregas</span><span class="bv" id="res-total-mins">—</span></div>
+            <div class="brow"><span class="bl">% de tu sueldo mensual que se va</span><span class="bv" id="res-pct">—</span></div>
+            <div class="brow"><span class="bl">Semanas trabajadas para pagarlo</span><span class="bv" id="res-weeks">—</span></div>
+          </div>
+
+          <div class="vida-block" id="vida-block">
+            <div class="vida-label">¿Qué representa en tu vida?</div>
+            <div class="vida-text" id="vida-text">—</div>
+          </div>
+
+          <div class="prof-block" id="prof-block">—</div>
+          <div class="msg-block" id="msg-block">—</div>
+        </div>
+
+        <div class="action-stack">
+          <button class="btn btn-primary" onclick="goBackToForm()">← Calcular otro gasto</button>
+          <button class="btn btn-ghost"   onclick="saveItem()">Registrar este gasto</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB HISTORIAL -->
+    <div class="tab-content" id="tab-historial">
+      <div id="hist-summary-area"></div>
+      <div class="clear-row"><button class="clear-all" onclick="clearAll()">Limpiar historial</button></div>
+      <div class="card">
+        <ul class="hist-list" id="hist-list"><li class="empty-state">Aún no hay nada guardado</li></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════
+   CATEGORÍAS
+══════════════════════════════════ */
+const CATS={
+  restaurante:{label:'Restaurante',icon:'🍽️',tone:'tone-warn',
+    msg:(h,p)=>p>=50?`Son muchas horas de tu pega en el restorán. Ojalá el servicio haya estado a la altura.`
+      :p>=15?`Nada mal. Pero si se repite a diario, en un mes te habrás comido varias horas de trabajo.`
+      :`Un gustito que vale. Disfrútalo, pero ojo que el gasto hormiga crece solito.`},
+  deporte:{label:'Deporte',icon:'🏃',tone:'tone-good',
+    msg:()=>`Buena inversión. El deporte es de las pocas cosas donde gastar plata te devuelve más: energía, salud y años de vida.`},
+  recreacion:{label:'Recreación',icon:'🎭',tone:'tone-info',
+    msg:(h,p)=>p>=40?`Son bastantes horas, pero las experiencias quedan en la memoria mucho más que las cosas.`
+      :`Las experiencias valen su peso en oro. Aprovéchala bien.`},
+  carrete:{label:'Carrete',icon:'🎉',tone:'tone-fun',
+    msg:(h,p)=>p>=60?`Compadre, eso es mucho carrete. ¿Al menos estuvo épico o gastaste en tragos que no recuerdas? Acaso se casa alguien cada semana, po.`
+      :p>=30?`Está bien el webeo, pero son horas de tu pega. ¿Quedó buena historia al menos?`
+      :`Un carrete nomás, tampoco es para el drama. Salud. 🥂`},
+  bar:{label:'Bar / Tragos',icon:'🍷',tone:'tone-fun',
+    msg:(h,p)=>p>=40?`Muchas horas convertidas en tragos. ¿Al menos los cócteles estaban buenos?`
+      :`Está bien salir. Solo recuerda que si se repite tres veces por semana la cuenta llora.`},
+  tecnologia:{label:'Tecnología',icon:'📱',tone:'tone-warn',
+    msg:(h,p)=>p>=80?`Un montón de horas para ese aparato. Si lo usas todos los días, vale. Si en dos meses está en el cajón… ya sabes.`
+      :`Buena inversión si la usas de verdad.`},
+  viajes:{label:'Viajes',icon:'✈️',tone:'tone-good',
+    msg:(h,p)=>p>=100?`Viajar es lo mejor que hay. Muchas horas para una aventura real… suena a trato justo. Anda y no mires atrás.`
+      :`Los viajes son de las mejores formas de gastar. Memorias que duran toda la vida.`},
+  ropa:{label:'Ropa / Moda',icon:'👗',tone:'tone-warn',
+    msg:(h,p)=>p>=50?`Horas de trabajo para esa prenda. Si te la pones seguido, vale. Si va al fondo del clóset con las otras 40 cosas… ¿seguro?`
+      :`Evalúa si lo necesitas de verdad o solo lo quieres porque estaba bonito en la vitrina.`},
+  salud:{label:'Salud',icon:'🏥',tone:'tone-good',
+    msg:()=>`La salud no se negocia. Bien gastadas. Cuídate, que después es mucho más caro no hacerlo.`},
+  educacion:{label:'Educación',icon:'📚',tone:'tone-good',
+    msg:()=>`Educación siempre es de las mejores inversiones. Estas horas te pueden devolver mucho más en el futuro.`},
+  hogar:{label:'Hogar',icon:'🏠',tone:'tone-info',
+    msg:(h,p)=>p>=60?`Horas de trabajo para la casa. Si lo usas todos los días y mejora tu vida, suena bien.`
+      :`Invertir en el hogar vale si es algo que usarás de verdad.`},
+  otro:{label:'Otro',icon:'💸',tone:'tone-warn',
+    msg:(h,p)=>p>=50?`Antes de confirmar: en un mes, ¿voy a arrepentirme o agradecer esta compra?`
+      :`¿Vale la pena? Solo tú lo sabes. Pero es bueno saberlo antes.`},
+};
+
+/* ══════════════════════════════════
+   MENSAJES POR PROFESIÓN
+   Recibe (horas_trabajo, nombre_item)
+══════════════════════════════════ */
+const PROF_MSGS={
+  medico:(h,n)=>{
+    const pac=Math.max(1,Math.round(h/0.33));
+    return `En ese tiempo podrías haber atendido ${pac} paciente${pac!==1?'s':''} en consulta. ${n} cuesta eso.`;
+  },
+  enfermero:(h,n)=>{
+    const turnos=Math.max(1,(h/8).toFixed(1));
+    return `Equivale a ${turnos} turno${turnos>1?'s':''} completo${turnos>1?'s':''} de enfermería. Ese esfuerzo se va en ${n}.`;
+  },
+  dentista:(h,n)=>{
+    const pac=Math.max(1,Math.round(h/0.75));
+    return `Podrías haber hecho ${pac} tratamiento${pac!==1?'s':''} dental${pac!==1?'es':''} en ese tiempo. ${n} vale eso.`;
+  },
+  psicologo:(h,n)=>{
+    const ses=Math.max(1,Math.round(h/0.83));
+    return `Son ${ses} sesión${ses!==1?'es':''} de terapia de tu tiempo. ${n} tiene ese precio para ti.`;
+  },
+  developer:(h,n)=>{
+    const feat=Math.max(1,Math.round(h/8));
+    return `En ese tiempo podrías haber desarrollado ${feat} feature${feat!==1?'s':''} nueva${feat!==1?'s':''}. Sin IA, claro. ${n} cuesta eso.`;
+  },
+  disenador:(h,n)=>{
+    const pant=Math.max(1,Math.round(h/4));
+    return `Podrías haber diseñado ${pant} pantalla${pant!==1?'s':''} de app en ese tiempo, sin IA. ${n} vale ese esfuerzo.`;
+  },
+  datascientist:(h,n)=>{
+    const mod=Math.max(1,Math.round(h/16));
+    return `Es el tiempo de entrenar y validar ${mod} modelo${mod!==1?'s':''} de ML desde cero. ${n} cuesta eso.`;
+  },
+  ingeniero_ti:(h,n)=>{
+    const sprints=(h/40).toFixed(1);
+    return `Eso es ${sprints} sprint${sprints>1?'s':''} de trabajo. ${n} se lleva ese esfuerzo.`;
+  },
+  abogado:(h,n)=>{
+    const esc=Math.max(1,Math.round(h/3));
+    return `Podrías haber redactado ${esc} escrito${esc!==1?'s':''} legale${esc!==1?'s':''} en ese tiempo. ${n} tiene ese precio.`;
+  },
+  contador:(h,n)=>{
+    const dec=Math.max(1,Math.round(h/4));
+    return `Son ${dec} declaración${dec!==1?'es':''} de impuesto${dec!==1?'s':''} de tu tiempo. ${n} cuesta eso.`;
+  },
+  emprendedor:(h,n)=>{
+    const reu=Math.max(1,Math.round(h/1.5));
+    return `Podrías haber tenido ${reu} reunión${reu!==1?'es':''} de negocio. ${n} vale ese tiempo.`;
+  },
+  vendedor:(h,n)=>{
+    const call=Math.max(1,Math.round(h/0.5));
+    return `En ese tiempo podrías haber hecho ${call} llamada${call!==1?'s':''} de venta. ${n} se lleva ese esfuerzo.`;
+  },
+  marketing:(h,n)=>{
+    const camp=Math.max(1,Math.round(h/6));
+    return `Es el tiempo de armar ${camp} campaña${camp!==1?'s':''} publicitaria${camp!==1?'s':''}. ${n} cuesta eso.`;
+  },
+  profesor:(h,n)=>{
+    const clas=Math.max(1,Math.round(h/1.5));
+    return `Son ${clas} clase${clas!==1?'s':''} que preparaste y dictaste. ${n} tiene ese precio.`;
+  },
+  academico:(h,n)=>{
+    const pags=Math.max(1,Math.round(h*0.5));
+    return `En ese tiempo podrías haber escrito ${pags} página${pags!==1?'s':''} de investigación. ${n} vale eso.`;
+  },
+  arquitecto:(h,n)=>{
+    const plan=Math.max(1,Math.round(h/6));
+    return `Son ${plan} plano${plan!==1?'s':''} de arquitectura de tu tiempo. ${n} cuesta ese trabajo.`;
+  },
+  fotografo:(h,n)=>{
+    const sess=Math.max(1,Math.round(h/3));
+    return `Podrías haber hecho ${sess} sesión${sess!==1?'es':''} fotográfica${sess!==1?'s':''} en ese tiempo. ${n} vale eso.`;
+  },
+  musico:(h,n)=>{
+    const can=Math.max(1,Math.round(h/8));
+    return `Es el tiempo de grabar y producir ${can} canción${can!==1?'es':''}. ${n} cuesta ese esfuerzo.`;
+  },
+  escritor:(h,n)=>{
+    const pags=Math.max(1,Math.round(h*2));
+    return `En ese tiempo podrías haber escrito ${pags} página${pags!==1?'s':''} de tu libro. ${n} vale eso.`;
+  },
+  artista:(h,n)=>{
+    const il=Math.max(1,Math.round(h/5));
+    return `Son ${il} ilustración${il!==1?'es':''} de tu tiempo. ${n} cuesta ese trabajo creativo.`;
+  },
+  chef:(h,n)=>{
+    const serv=Math.max(1,Math.round(h/0.25));
+    return `Podrías haber preparado ${serv} plato${serv!==1?'s':''} en ese tiempo. ${n} tiene ese valor.`;
+  },
+  mecanico:(h,n)=>{
+    const rep=Math.max(1,Math.round(h/2));
+    return `Son ${rep} reparación${rep!==1?'es':''} de auto de tu tiempo. ${n} cuesta eso.`;
+  },
+  constructor:(h,n)=>{
+    const m2=Math.max(1,(h*0.5).toFixed(1));
+    return `En ese tiempo construiste ${m2} m² de trabajo. ${n} vale ese esfuerzo.`;
+  },
+  chofer:(h,n)=>{
+    const km=Math.max(1,Math.round(h*50));
+    return `Equivale a manejar ${km} km. ${n} cuesta ese recorrido.`;
+  },
+  comercio:(h,n)=>{
+    const aten=Math.max(1,Math.round(h*4));
+    return `Podrías haber atendido ${aten} cliente${aten!==1?'s':''} en ese tiempo. ${n} vale eso.`;
+  },
+  estudiante:(h,n)=>{
+    const clas=Math.max(1,Math.round(h/1.5));
+    return `Son ${clas} clase${clas!==1?'s':''} de estudio de tu tiempo. ${n} tiene ese precio.`;
+  },
+  jubilado:(h,n)=>
+    `Ese tiempo ya te lo ganaste con años de trabajo. ${n} viene de tu esfuerzo acumulado.`,
+  independiente:(h,n)=>{
+    const proy=Math.max(1,Math.round(h/8));
+    return `En ese tiempo podrías haber avanzado ${proy} proyecto${proy!==1?'s':''} independiente${proy!==1?'s':''}. ${n} cuesta eso.`;
+  },
+  otro:(h,n)=>
+    `Son ${h.toFixed(1)} horas de tu trabajo y esfuerzo personal. ${n} tiene ese precio.`,
+};
+
+/* ══════════════════════════════════
+   ESPERANZA DE VIDA CHILE (INE 2023)
+══════════════════════════════════ */
+function getLifeExpectancy(genero){
+  // Hombre: ~80 años, Mujer: ~85 años, Otro: promedio 82
+  if(genero==='m') return 80;
+  if(genero==='f') return 85;
+  return 82;
+}
+
+function getLifePct(edad,genero,totalHrs){
+  const esperanza=getLifeExpectancy(genero);
+  const anosRestantes=Math.max(0,esperanza-edad);
+  if(anosRestantes<=0) return null;
+  const hrsRestantes=anosRestantes*365*16; // ~16h de vigilia por día
+  const pct=(totalHrs/hrsRestantes)*100;
+  return {pct, anosRestantes, esperanza};
+}
+
+/* ══════════════════════════════════
+   ESTADO
+══════════════════════════════════ */
+let profile=null,current=null,isRegister=false,currentUser=null;
+const fmt=n=>new Intl.NumberFormat('es-CL').format(Math.round(n));
+const fmtD=n=>new Intl.NumberFormat('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1}).format(n);
+const load=()=>{try{const p=localStorage.getItem('vr2-profile');if(p)profile=JSON.parse(p);}catch(e){}};
+const saveProf=()=>{try{localStorage.setItem('vr2-profile',JSON.stringify(profile));}catch(e){}};
+const loadHist=()=>{try{const h=localStorage.getItem('vr2-hist');return h?JSON.parse(h):[];}catch(e){return[];}};
+const saveHist=h=>{try{localStorage.setItem('vr2-hist',JSON.stringify(h));}catch(e){}};
+const loadUser=()=>{try{const u=localStorage.getItem('vr2-user');return u?JSON.parse(u):null;}catch(e){return null;}};
+const saveUser=u=>{try{localStorage.setItem('vr2-user',JSON.stringify(u));}catch(e){}};
+
+function showScreen(id){
+  ['screen-login','screen-setup','screen-main'].forEach(s=>{
+    document.getElementById(s).classList.toggle('active',s===id);
+  });
+}
+
+/* AUTH */
+function toggleMode(){
+  isRegister=!isRegister;
+  document.getElementById('field-name').style.display=isRegister?'block':'none';
+  document.getElementById('lc-title').textContent=isRegister?'Crea tu cuenta':'Entra para ver el costo real de tus gastos';
+  document.getElementById('auth-btn').textContent=isRegister?'Crear cuenta':'Entrar';
+  document.getElementById('ltog-text').textContent=isRegister?'¿Ya tienes cuenta?':'¿No tienes cuenta?';
+  document.getElementById('ltog-action').textContent=isRegister?'Inicia sesión':'Regístrate';
+}
+function submitAuth(){
+  const email=document.getElementById('auth-email').value.trim();
+  const pass=document.getElementById('auth-pass').value;
+  if(!email||!pass){alert('Por favor completa todos los campos.');return;}
+  const name=isRegister?(document.getElementById('reg-name').value.trim()||email.split('@')[0]):email.split('@')[0];
+  currentUser={name,email,method:'email'};
+  saveUser(currentUser); afterLogin();
+}
+function loginWithGoogle(){
+  currentUser={name:'Usuario Google',email:'usuario@gmail.com',method:'google'};
+  saveUser(currentUser); afterLogin();
+}
+function afterLogin(){load();profile?showMain():showScreen('screen-setup');}
+
+/* SETUP */
+function setupProfile(){
+  const s=parseFloat(document.getElementById('salary').value);
+  const h=parseFloat(document.getElementById('hours').value);
+  const edad=parseInt(document.getElementById('edad').value);
+  const genero=document.querySelector('input[name="genero"]:checked')?.value||'o';
+  const profesion=document.getElementById('profesion').value;
+  const err=document.getElementById('setup-error');
+  if(!s||s<=0||!h||h<=0||!edad||edad<15||edad>90){
+    err.textContent='Por favor completa todos los campos correctamente.';return;
+  }
+  err.textContent='';
+  profile={salary:s,hpw:h,hpm:h*4.33,rate:s/(h*4.33),edad,genero,profesion};
+  saveProf();showMain();
+}
+function showMain(){
+  showScreen('screen-main');
+  document.getElementById('chip-hour').textContent='$ '+fmt(profile.rate)+' / hr';
+  buildCatSelect();renderHist();
+}
+function goSetup(){
+  showScreen('screen-setup');
+  if(profile){
+    document.getElementById('salary').value=profile.salary;
+    document.getElementById('hours').value=profile.hpw;
+    document.getElementById('edad').value=profile.edad||'';
+    const g=profile.genero||'m';
+    document.getElementById('g-'+g).checked=true;
+    if(profile.profesion) document.getElementById('profesion').value=profile.profesion;
+  }
+}
+
+/* CATEGORÍAS */
+function buildCatSelect(){
+  const sel=document.getElementById('cat-select');
+  sel.innerHTML='<option value="">¿En qué vas a gastar?</option>'+
+    Object.entries(CATS).map(([k,c])=>`<option value="${k}">${c.icon} ${c.label}</option>`).join('');
+}
+
+/* TABS */
+function switchTab(t){
+  ['calcular','historial'].forEach((id,i)=>{
+    document.querySelectorAll('.tab')[i].classList.toggle('active',id===t);
+    document.getElementById('tab-'+id).classList.toggle('active',id===t);
+  });
+  if(t==='historial')renderHist();
+  if(t==='calcular')goBackToForm();
+}
+function goBackToForm(){
+  document.getElementById('step-result').classList.add('hidden');
+  document.getElementById('step-form').classList.remove('hidden');
+}
+
+/* CALCULAR */
+function calculate(){
+  const catKey=document.getElementById('cat-select').value;
+  if(!catKey){alert('Elige una categoría primero.');return;}
+  const price=parseFloat(document.getElementById('item-price').value);
+  if(!price||price<=0){alert('Ingresa un precio válido.');return;}
+  const tipoGasto=document.getElementById('tipo-gasto').value;
+  const rawName=document.getElementById('item-name').value.trim();
+  const cat=CATS[catKey];
+  const name=rawName||cat.label;
+
+  const totalMins=(price/profile.rate)*60;
+  const totalHrs=totalMins/60;
+  const weeks=totalHrs/profile.hpw;
+  const pct=(price/profile.salary)*100;
+  const tipoLabel=tipoGasto==='mensual'?'Mensual':'Único';
+
+  current={name,catKey,catLabel:cat.label,catIcon:cat.icon,tipoGasto,tipoLabel,price,totalMins,totalHrs,weeks,pct,ts:Date.now()};
+
+  const totalMinsRound=Math.round(totalMins);
+  const diasCalc=Math.floor(totalMinsRound/480);     // 8h = 480 min
+  const hrsCalc=Math.floor((totalMinsRound%480)/60);
+  const minsCalc=totalMinsRound%60;
+
+  document.getElementById('res-days-w').textContent=diasCalc;
+  document.getElementById('res-hours').textContent=hrsCalc;
+  document.getElementById('res-mins').textContent=minsCalc;
+  document.getElementById('res-total-mins').textContent=fmt(totalMinsRound)+' min';
+  document.getElementById('res-pct').textContent=pct.toFixed(1)+'%';
+  document.getElementById('res-weeks').textContent=weeks<1?'< 1 semana':weeks.toFixed(2)+' sem.';
+
+  const tipoSpan=`<span class="tipo-badge">${tipoLabel}</span>`;
+  document.getElementById('res-cat-badge').innerHTML=cat.icon+' '+cat.label+tipoSpan;
+  document.getElementById('res-name').textContent=name;
+  document.getElementById('res-price').textContent='$ '+fmt(price);
+
+  // Perspectiva de vida
+  const lifeData=profile.edad?getLifePct(profile.edad,profile.genero||'o',totalHrs):null;
+  if(lifeData && lifeData.pct>0){
+    const pctVida=lifeData.pct<0.001?'< 0.001':lifeData.pct.toFixed(4);
+    const genLabel=profile.genero==='f'?'mujer':profile.genero==='m'?'hombre':'persona';
+    document.getElementById('vida-text').innerHTML=
+      `Según el promedio de vida de un ${genLabel} en Chile (<strong>${lifeData.esperanza} años</strong>), te quedan aproximadamente <strong>${lifeData.anosRestantes} años</strong> de vida consciente. Este gasto equivale al <strong>${pctVida}%</strong> de ese tiempo disponible.`;
+    document.getElementById('vida-block').style.display='block';
+  } else {
+    document.getElementById('vida-block').style.display='none';
+  }
+
+  // Mensaje de profesión
+  const profKey=profile.profesion||'otro';
+  const profFn=PROF_MSGS[profKey]||PROF_MSGS['otro'];
+  document.getElementById('prof-block').textContent=profFn(totalHrs,name);
+
+  // Mensaje de categoría
+  const mb=document.getElementById('msg-block');
+  mb.textContent=cat.msg(totalHrs,pct);
+  mb.className='msg-block '+(cat.tone||'');
+
+  document.getElementById('step-form').classList.add('hidden');
+  document.getElementById('step-result').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* GUARDAR */
+function saveItem(){
+  if(!current)return;
+  const h=loadHist();h.unshift(current);
+  if(h.length>50)h.pop();
+  saveHist(h);switchTab('historial');
+}
+
+/* HISTORIAL */
+function renderHist(){
+  const h=loadHist();
+  const list=document.getElementById('hist-list');
+  const sumArea=document.getElementById('hist-summary-area');
+  if(!h.length){list.innerHTML='<li class="empty-state">Aún no registraste ningún gasto. Calcula uno para ver cuánto te cuesta en horas reales.</li>';sumArea.innerHTML='';return;}
+
+  const bycat={};
+  h.forEach(it=>{
+    if(!bycat[it.catKey])bycat[it.catKey]={hrs:0,clp:0,icon:it.catIcon||'💸',label:it.catLabel||it.catKey};
+    bycat[it.catKey].hrs+=it.totalHrs;bycat[it.catKey].clp+=it.price;
+  });
+  const sorted=Object.entries(bycat).sort((a,b)=>b[1].hrs-a[1].hrs);
+  const maxHrs=sorted[0][1].hrs;
+  const totalHrsAll=sorted.reduce((s,[,v])=>s+v.hrs,0);
+  const totalClpAll=sorted.reduce((s,[,v])=>s+v.clp,0);
+  const top=sorted[0],top2=sorted[1];
+  let txt=`Llevas <strong>${fmtD(totalHrsAll)} horas de trabajo gastadas</strong> en compras que suman <strong>$${fmt(totalClpAll)}</strong>. `;
+  if(sorted.length===1){txt+=`Todo se fue en <strong>${top[1].icon} ${top[1].label}</strong>.`;}
+  else{
+    txt+=`La categoría donde más horas perdiste es <strong>${top[1].icon} ${top[1].label}</strong> con ${fmtD(top[1].hrs)} hrs de tu trabajo`;
+    if(top2)txt+=`, seguido de <strong>${top2[1].icon} ${top2[1].label}</strong> con ${fmtD(top2[1].hrs)} hrs gastadas`;
+    txt+='.';
+  }
+  const bars=sorted.map(([k,v])=>`
+    <div class="cat-bar-row">
+      <span class="cb-icon">${v.icon}</span>
+      <span class="cb-name">${v.label}</span>
+      <div class="cb-wrap"><div class="cb-fill" style="width:${Math.round((v.hrs/maxHrs)*100)}%"></div></div>
+      <span class="cb-val">${fmtD(v.hrs)} hrs</span>
+    </div>`).join('');
+  sumArea.innerHTML=`<div class="hist-summary">
+    <div class="sum-title">Lo que has entregado de tu tiempo</div>
+    <div class="sum-text">${txt}</div>
+    <div class="cat-bars">${bars}</div>
+  </div>`;
+
+  list.innerHTML=h.map((it,i)=>{
+    const tMins=Math.round(it.totalMins||0);
+    const d=Math.floor(tMins/480),hr=Math.floor((tMins%480)/60),mn=tMins%60;
+    let tStr='';
+    if(d>0)tStr+=d+'d ';
+    if(hr>0)tStr+=hr+'h ';
+    tStr+=mn+'m';
+    const date=new Date(it.ts).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
+    return `<li class="hist-item">
+      <div class="hist-left">
+        <span class="hist-icon">${it.catIcon||'💸'}</span>
+        <div><div class="hist-name">${it.name}</div><div class="hist-meta">$ ${fmt(it.price)} · ${it.catLabel||''} · ${date}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div><div class="hist-time">${tStr.trim()}</div><div class="hist-pct">${(it.pct||0).toFixed(1)}% sueldo</div></div>
+        <button class="del-btn" onclick="delItem(${i})">✕</button>
+      </div>
+    </li>`;
+  }).join('');
+}
+
+function delItem(i){const h=loadHist();h.splice(i,1);saveHist(h);renderHist();}
+function clearAll(){try{localStorage.removeItem('vr2-hist');}catch(e){}renderHist();}
+
+/* INIT */
+currentUser=loadUser();
+if(currentUser){load();profile?showMain():showScreen('screen-setup');}
+</script>
+</body>
+</html>
